@@ -197,10 +197,12 @@ export default function Editor({
   value,
   onChange,
   onImages,
+  onArea,
 }: {
   value: string;
   onChange: (value: string) => void;
   onImages: (files: File[]) => Promise<string[]>;
+  onArea?: (el: HTMLTextAreaElement | null) => void;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -361,7 +363,10 @@ export default function Editor({
         />
       </div>
       <textarea
-        ref={ref}
+        ref={(el) => {
+          ref.current = el;
+          onArea?.(el);
+        }}
         className={styles.textarea}
         value={value}
         spellCheck={false}
