@@ -20,6 +20,7 @@ const MIRROR_STYLES = [
 ] as const;
 
 const LOCK_MS = 120;
+const BOX_SLACK = 2;
 
 let cache: { key: string; offsets: Map<number, number> } | null = null;
 
@@ -73,10 +74,15 @@ function previewAnchors(box: HTMLElement) {
   return [...anchors].sort((a, b) => a[0] - b[0]);
 }
 
-function buildPairs(area: HTMLTextAreaElement, box: HTMLElement) {
-  const areaEnd = area.scrollHeight - area.clientHeight;
+function buildPairs(
+  area: HTMLTextAreaElement,
+  box: HTMLElement,
+  areaSlack: number,
+) {
+  const areaMax = area.scrollHeight - area.clientHeight;
   const boxEnd = box.scrollHeight - box.clientHeight;
-  if (areaEnd <= 0 || boxEnd <= 0) return null;
+  if (areaMax <= 0 || boxEnd <= 0) return null;
+  const areaEnd = Math.max(1, areaMax - areaSlack);
 
   const anchors = previewAnchors(box);
   const offsets = editorOffsets(
@@ -120,15 +126,28 @@ export function useScrollSync(
     let locked: { el: HTMLElement; until: number } | null = null;
     let frame = 0;
 
+    const style = getComputedStyle(area);
+    const areaSlack =
+      parseFloat(style.paddingBottom) + parseFloat(style.lineHeight);
+    const atEnd = (el: HTMLElement, slack: number) =>
+      el.scrollTop >= el.scrollHeight - el.clientHeight - slack;
+    let boxPinned = atEnd(box, BOX_SLACK);
+
     const sync = (source: HTMLElement) => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const pairs = buildPairs(area, box);
-        if (!pairs) return;
+        if (area.scrollHeight <= area.clientHeight) return;
         const target = source === area ? box : area;
-        const next = Math.round(
-          project(pairs, source.scrollTop, source === area ? 0 : 1),
-        );
+        let next: number;
+        if (source === box && atEnd(box, BOX_SLACK)) {
+          next = area.scrollHeight - area.clientHeight;
+        } else {
+          const pairs = buildPairs(area, box, areaSlack);
+          if (!pairs) return;
+          next = Math.round(
+            project(pairs, source.scrollTop, source === area ? 0 : 1),
+          );
+        }
         if (Math.abs(target.scrollTop - next) < 1) return;
         locked = { el: target, until: performance.now() + LOCK_MS };
         target.scrollTop = next;
@@ -136,6 +155,7 @@ export function useScrollSync(
     };
 
     const onScroll = (source: HTMLElement) => () => {
+      if (source === box) boxPinned = atEnd(box, BOX_SLACK);
       if (locked?.el === source && performance.now() < locked.until) return;
       locked = null;
       sync(source);
@@ -145,7 +165,12 @@ export function useScrollSync(
     area.addEventListener("scroll", onArea, { passive: true });
     box.addEventListener("scroll", onBox, { passive: true });
 
-    const resize = new ResizeObserver(() => sync(area));
+    const resize = new ResizeObserver(() => {
+      if (boxPinned) {
+        locked = { el: box, until: performance.now() + LOCK_MS };
+        box.scrollTop = box.scrollHeight;
+      } else sync(area);
+    });
     const article = box.querySelector("article");
     if (article) resize.observe(article);
     resize.observe(area);
