@@ -319,6 +319,27 @@ function remarkCodeCompat() {
 
 /* ---- Compiler ---------------------------------------------------------- */
 
+function remarkSourceLines() {
+  return (root: Root) => {
+    for (const node of root.children) {
+      const line = node.position?.start.line;
+      if (!line) continue;
+      if (node.type === "mdxJsxFlowElement") {
+        node.attributes.push({
+          type: "mdxJsxAttribute",
+          name: "data-line",
+          value: String(line),
+        });
+        continue;
+      }
+      const data = (node.data ??= {}) as {
+        hProperties?: Record<string, unknown>;
+      };
+      data.hProperties = { ...data.hProperties, "data-line": line };
+    }
+  };
+}
+
 async function loadPlugins() {
   const [directive, gfm, emoji, comment, math, katex] = await Promise.all([
     import("remark-directive"),
@@ -417,5 +438,6 @@ export async function evaluateMdx(body: string) {
   return evaluate(preprocess(body), {
     ...(runtime as unknown as Parameters<typeof evaluate>[1]),
     ...plugins,
+    remarkPlugins: [...(plugins.remarkPlugins ?? []), remarkSourceLines],
   });
 }

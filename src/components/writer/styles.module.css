@@ -199,6 +199,21 @@
 
 .viewSplit {
   grid-template-columns: 1fr 1fr;
+  height: calc(100dvh - var(--ifm-navbar-height) - 2rem);
+  min-height: 24rem;
+}
+
+.viewSplit > * {
+  min-height: 0;
+}
+
+.viewSplit .textarea {
+  min-height: 0;
+  resize: none;
+}
+
+.viewSplit .preview {
+  overflow-y: auto;
 }
 
 .viewEdit,
@@ -209,6 +224,15 @@
 @media (max-width: 996px) {
   .viewSplit {
     grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .viewSplit .textarea {
+    min-height: 60vh;
+  }
+
+  .viewSplit .preview {
+    overflow-y: visible;
   }
 }
 

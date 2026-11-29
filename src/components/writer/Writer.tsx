@@ -16,6 +16,7 @@ import {
   type SaveScope,
 } from "./files";
 import Preview, { checkMdx } from "./Preview";
+import { useScrollSync } from "./scrollSync";
 import { BRANCH, GitHub, OWNER, REPO } from "./github";
 import { dataUrl, isVideo, objectUrl, prepareImage } from "./image";
 import {
@@ -535,6 +536,9 @@ export default function Writer() {
   );
   const [locale, setLocale] = useState<Locale>("en");
   const [view, setView] = useState<View>("split");
+  const [area, setArea] = useState<HTMLTextAreaElement | null>(null);
+  const [box, setBox] = useState<HTMLDivElement | null>(null);
+  useScrollSync(area, box, view === "split");
   const [listOpen, setListOpen] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
@@ -1149,6 +1153,7 @@ export default function Writer() {
                 value={current.body}
                 onChange={(body) => updateLocale({ body })}
                 onImages={addImages}
+                onArea={setArea}
               />
             )}
             {view !== "edit" && (
@@ -1159,6 +1164,7 @@ export default function Writer() {
                 images={draft.images}
                 held={previewHeld}
                 onRelease={() => holdPreview(false)}
+                onBox={setBox}
               />
             )}
           </div>

@@ -54,6 +54,7 @@ export default function Preview({
   images,
   held = false,
   onRelease,
+  onBox,
 }: {
   title: string;
   description: string;
@@ -61,6 +62,7 @@ export default function Preview({
   images: PendingImage[];
   held?: boolean;
   onRelease?: () => void;
+  onBox?: (el: HTMLDivElement | null) => void;
 }) {
   const [content, setContent] = useState<{ Content: Content; key: number }>();
   const [error, setError] = useState<CompileError | null>(null);
@@ -123,7 +125,7 @@ export default function Preview({
   }, [images]);
 
   return (
-    <div className={styles.preview}>
+    <div className={styles.preview} ref={onBox}>
       {error && (
         <div className={styles.compileError}>
           <strong>MDX 오류{error.line ? ` (${error.line}번째 줄)` : ""}</strong>
