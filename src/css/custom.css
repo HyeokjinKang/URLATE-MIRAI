@@ -205,7 +205,8 @@ html[data-theme="dark"] .header-github-link:before {
   text-align: center;
 }
 
-.markdown figure img {
+.markdown figure img,
+.markdown figure video {
   display: block;
   margin: 0 auto;
 }
