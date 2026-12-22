@@ -18,7 +18,7 @@ export type CommitFile =
 
 export type DirEntry = { name: string; path: string; type: string };
 
-export type CommitResult = { sha: string; branch: string; prUrl?: string };
+export type CommitResult = { prUrl?: string };
 
 export class GitHub {
   private token: string;
@@ -160,7 +160,7 @@ export class GitHub {
         method: "PATCH",
         body: JSON.stringify({ sha: commit.sha }),
       });
-      return { sha: commit.sha, branch: BRANCH };
+      return {};
     }
 
     await this.request(this.repoPath("/git/refs"), {
@@ -179,6 +179,6 @@ export class GitHub {
         }),
       },
     );
-    return { sha: commit.sha, branch, prUrl: pull.html_url };
+    return { prUrl: pull.html_url };
   }
 }
