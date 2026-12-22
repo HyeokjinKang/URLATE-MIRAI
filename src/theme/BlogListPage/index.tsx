@@ -83,14 +83,15 @@ function Card({
   showCategory: boolean;
 }) {
   const { metadata, frontMatter, assets } = item.content;
+  const title = stripTitleDate(metadata.title);
   const author = metadata.authors[0];
   return (
     <article className={clsx(styles.card, featured && styles.featured)}>
       <Link to={metadata.permalink} className={styles.cardLink}>
-        <Cover src={assets.image ?? frontMatter.image} title={metadata.title} />
+        <Cover src={assets.image ?? frontMatter.image} title={title} />
         <div className={styles.cardBody}>
           <PostMeta item={item} showCategory={showCategory} />
-          <h2 className={styles.cardTitle}>{metadata.title}</h2>
+          <h2 className={styles.cardTitle}>{title}</h2>
           {metadata.description && (
             <p className={styles.excerpt}>{metadata.description}</p>
           )}
