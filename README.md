@@ -1,6 +1,6 @@
-# Website
+# URLATE-MIRAI
 
-This website is built using [Docusaurus 3](https://docusaurus.io/), a modern static website generator.
+Documentation, announcements and blog for [URLATE](https://github.com/HyeokjinKang/URLATE), served at https://mirai.urlate.coupy.dev. It is built using [Docusaurus 3](https://docusaurus.io/).
 
 Requires Node.js 24 or newer.
 
