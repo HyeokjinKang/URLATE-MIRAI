@@ -52,7 +52,7 @@ function PostMeta({
   showCategory,
 }: {
   item: Item;
-  showCategory: boolean;
+  showCategory?: boolean;
 }) {
   const { metadata } = item.content;
   const formatDate = usePostDate();
@@ -67,21 +67,7 @@ function PostMeta({
   );
 }
 
-type ListProps = {
-  items: readonly Item[];
-  page: number;
-  showCategory: boolean;
-};
-
-function Card({
-  item,
-  featured,
-  showCategory,
-}: {
-  item: Item;
-  featured?: boolean;
-  showCategory: boolean;
-}) {
+function Card({ item, featured }: { item: Item; featured?: boolean }) {
   const { metadata, frontMatter, assets } = item.content;
   const author = metadata.authors[0];
   return (
@@ -89,7 +75,7 @@ function Card({
       <Link to={metadata.permalink} className={styles.cardLink}>
         <Cover src={assets.image ?? frontMatter.image} title={metadata.title} />
         <div className={styles.cardBody}>
-          <PostMeta item={item} showCategory={showCategory} />
+          <PostMeta item={item} showCategory />
           <h2 className={styles.cardTitle}>{metadata.title}</h2>
           {metadata.description && (
             <p className={styles.excerpt}>{metadata.description}</p>
@@ -106,12 +92,12 @@ function Card({
   );
 }
 
-function Row({ item, showCategory }: { item: Item; showCategory: boolean }) {
+function Row({ item }: { item: Item }) {
   const { metadata } = item.content;
   return (
     <li>
       <Link to={metadata.permalink} className={styles.row}>
-        <PostMeta item={item} showCategory={showCategory} />
+        <PostMeta item={item} />
         <span className={styles.rowTitle}>
           {stripTitleDate(metadata.title)}
         </span>
@@ -120,37 +106,25 @@ function Row({ item, showCategory }: { item: Item; showCategory: boolean }) {
   );
 }
 
-function Posts({ items, page, showCategory }: ListProps) {
-  const hasCovers = items.some(
-    (item) => item.content.assets.image ?? item.content.frontMatter.image,
+function Rows({ items }: { items: readonly Item[] }) {
+  return (
+    <ul className={styles.rows}>
+      {items.map((item) => (
+        <Row key={item.content.metadata.permalink} item={item} />
+      ))}
+    </ul>
   );
-  if (!hasCovers) {
-    return (
-      <ul className={styles.rows}>
-        {items.map((item) => (
-          <Row
-            key={item.content.metadata.permalink}
-            item={item}
-            showCategory={showCategory}
-          />
-        ))}
-      </ul>
-    );
-  }
+}
+
+function Cards({ items, page }: { items: readonly Item[]; page: number }) {
   const [first, ...rest] = page === 1 ? items : [undefined, ...items];
   return (
     <>
-      {first && <Card item={first} featured showCategory={showCategory} />}
+      {first && <Card item={first} featured />}
       <div className={styles.grid}>
         {rest.map(
           (item) =>
-            item && (
-              <Card
-                key={item.content.metadata.permalink}
-                item={item}
-                showCategory={showCategory}
-              />
-            ),
+            item && <Card key={item.content.metadata.permalink} item={item} />,
         )}
       </div>
     </>
@@ -173,7 +147,7 @@ export function BlogIndex({
   children?: ReactNode;
 }): ReactNode {
   const { plugin } = useRouteContext();
-  const hasCategories = plugin.id === "default";
+  const isBlog = plugin.id === "default";
   return (
     <Layout>
       <main className={styles.page}>
@@ -181,15 +155,15 @@ export function BlogIndex({
           <h1>{title}</h1>
           <p>{description}</p>
         </header>
-        {hasCategories && <CategoryNav active={category} />}
+        {isBlog && <CategoryNav active={category} />}
         {children}
         {metadata && (
           <>
-            <Posts
-              items={items}
-              page={metadata.page}
-              showCategory={hasCategories}
-            />
+            {isBlog ? (
+              <Cards items={items} page={metadata.page} />
+            ) : (
+              <Rows items={items} />
+            )}
             <BlogListPaginator metadata={metadata} />
           </>
         )}
