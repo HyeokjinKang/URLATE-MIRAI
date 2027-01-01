@@ -5,7 +5,7 @@ news:
 releases:
   label: Releases
   permalink: /releases
-  description: Launches, early access and development progress of URLATE.
+  description: Launches and early access of URLATE.
 devlog:
   label: Devlog
   permalink: /devlog
